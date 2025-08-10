@@ -1,0 +1,4 @@
+# raj_pushp/node_exporter/roles/node_exporter/vars/default.yml
+---
+# This is a fallback variables file to ensure the 'first_found' lookup succeeds.
+# No OS-specific variables are needed by default.

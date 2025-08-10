@@ -1,0 +1,9 @@
+# raj_pushp/node_exporter/molecule/default/converge.yml
+
+- name: Converge
+  hosts: all
+  become: yes
+  tasks:
+    - name: "Include raj_pushp.node_exporter"
+      ansible.builtin.include_role:
+        name: "raj_pushp.node_exporter"

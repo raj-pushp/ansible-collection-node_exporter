@@ -1,0 +1,11 @@
+# raj_pushp/node_exporter/roles/node_exporter/tasks/preflight.yml
+
+- name: Check if OS is supported
+  ansible.builtin.fail:
+    msg: "This role only supports Debian and RedHat based systems. Your OS is {{ ansible_os_family }}."
+  when: ansible_os_family not in ['Debian', 'RedHat']
+
+- name: Check if systemd is the init system
+  ansible.builtin.fail:
+    msg: "This role currently only supports systemd. Your init system is {{ ansible_service_mgr }}."
+  when: ansible_service_mgr != 'systemd'

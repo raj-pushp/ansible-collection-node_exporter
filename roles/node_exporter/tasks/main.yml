@@ -1,0 +1,24 @@
+# raj_pushp/node_exporter/roles/node_exporter/tasks/main.yml
+
+- name: Include OS-specific variables
+  ansible.builtin.include_vars: "{{ lookup('ansible.builtin.first_found', params) }}"
+  vars:
+    params:
+      files:
+        - "{{ ansible_distribution }}.yml"
+        - "{{ ansible_os_family }}.yml"
+        - "default.yml"
+      paths:
+        - "vars"
+
+- name: Perform pre-flight checks
+  ansible.builtin.include_tasks: preflight.yml
+
+- name: Include installation tasks
+  ansible.builtin.include_tasks: install.yml
+
+- name: Include configuration tasks
+  ansible.builtin.include_tasks: configure.yml
+
+- name: Ensure Node Exporter service is managed correctly
+  ansible.builtin.include_tasks: service.yml

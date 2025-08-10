@@ -1,0 +1,6 @@
+# raj_pushp/node_exporter/roles/node_exporter/handlers/main.yml
+
+- name: Restart node_exporter
+  ansible.builtin.service:
+    name: node_exporter
+    state: restarted

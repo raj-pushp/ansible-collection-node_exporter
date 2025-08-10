@@ -1,0 +1,49 @@
+# raj_pushp/node_exporter/roles/node_exporter/tasks/install.yml
+
+- name: Create the Node Exporter system group
+  ansible.builtin.group:
+    name: "{{ node_exporter_system_group }}"
+    state: present
+    system: true
+
+- name: Create the Node Exporter system user
+  ansible.builtin.user:
+    name: "{{ node_exporter_system_user }}"
+    group: "{{ node_exporter_system_group }}"
+    shell: /usr/sbin/nologin
+    system: true
+    create_home: false
+
+- name: Get latest version of Node Exporter if not specified
+  when: node_exporter_version == "latest"
+  block:
+    - name: Get release information from GitHub
+      ansible.builtin.uri:
+        url: "https://api.github.com/repos/prometheus/node_exporter/releases/latest"
+        return_content: true
+      register: node_exporter_latest_release
+
+    - name: Set node_exporter_version to latest
+      ansible.builtin.set_fact:
+        node_exporter_version: "{{ node_exporter_latest_release.json.tag_name | regex_replace('^v', '') }}"
+
+- name: Set download URL
+  ansible.builtin.set_fact:
+    node_exporter_binary_url: "https://github.com/prometheus/node_exporter/releases/download/v{{ node_exporter_version }}/node_exporter-{{ node_exporter_version }}.linux-{{ go_arch }}.tar.gz"
+
+- name: Download and unarchive Node Exporter
+  ansible.builtin.unarchive:
+    src: "{{ node_exporter_binary_url }}"
+    dest: /tmp
+    remote_src: true
+    creates: "/tmp/node_exporter-{{ node_exporter_version }}.linux-{{ go_arch }}/node_exporter"
+
+- name: Copy Node Exporter binary to /usr/local/bin
+  ansible.builtin.copy:
+    src: "/tmp/node_exporter-{{ node_exporter_version }}.linux-{{ go_arch }}/node_exporter"
+    dest: /usr/local/bin/node_exporter
+    owner: root
+    group: root
+    mode: '0755'
+    remote_src: true
+  notify: Restart node_exporter

@@ -1,0 +1,16 @@
+# raj_pushp/node_exporter/roles/node_exporter/templates/node_exporter.service.j2
+
+[Unit]
+Description=Prometheus Node Exporter
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User={{ node_exporter_system_user }}
+Group={{ node_exporter_system_group }}
+Type=simple
+ExecStart=/usr/local/bin/node_exporter {{ node_exporter_opts }}
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

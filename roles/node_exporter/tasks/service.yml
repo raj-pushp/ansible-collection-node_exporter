@@ -1,0 +1,12 @@
+# raj_pushp/node_exporter/roles/node_exporter/tasks/service.yml
+
+- name: Reload systemd daemon
+  ansible.builtin.systemd:
+    daemon_reload: true
+  when: ansible_service_mgr == 'systemd'
+
+- name: Ensure Node Exporter service is started and enabled
+  ansible.builtin.service:
+    name: node_exporter
+    state: started
+    enabled: true

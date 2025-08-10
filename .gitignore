@@ -1,0 +1,14 @@
+# .gitignore
+
+# Ansible temporary files
+*.retry
+*.vault
+
+# Python virtual environment
+venv/
+*.pyc
+__pycache__/
+
+# Molecule temporary files
+.molecule/
+.ansible/
