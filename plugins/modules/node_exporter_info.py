@@ -27,8 +27,7 @@ EXAMPLES = r'''
 
 - name: Display Node Exporter version
   ansible.builtin.debug:
-    msg: "Node Exporter version {{ node_exporter_facts.version }} is installed at {{ node_exporter_facts.path }}"
-  when: node_exporter_facts.found
+    var: node_exporter_facts.version
 '''
 
 RETURN = r'''
@@ -43,10 +42,15 @@ path:
     returned: when found
     sample: "/usr/local/bin/node_exporter"
 version:
-    description: The version of the node_exporter binary.
+    description: The parsed version of the node_exporter binary.
     type: str
     returned: when found
-    sample: "1.8.1"
+    sample: "1.8.2"
+raw_output:
+    description: The raw combined stdout and stderr from the 'node_exporter --version' command.
+    type: str
+    returned: always
+    sample: "node_exporter, version 1.8.2 (branch: HEAD...)"
 '''
 
 def main():
@@ -58,6 +62,8 @@ def main():
     result = {
         'found': False,
         'changed': False,
+        'version': 'unknown',
+        'raw_output': 'not run',
     }
 
     # Common paths where the binary might be installed
@@ -76,12 +82,21 @@ def main():
     if rc != 0:
         module.fail_json(msg=f"Failed to get node_exporter version: {err}")
 
-    # Example output: node_exporter, version 1.8.1 (branch: HEAD, ...)
-    match = re.search(r'version (\d+\.\d+\.\d+)', err)
-    if match:
-        result['version'] = match.group(1)
+    # Combine stdout and stderr
+    combined_output = f"{out}{err}"
+    result['raw_output'] = combined_output # Capture the raw output
+
+    # Attempt to parse the version from the combined output
+    if combined_output.strip():
+        first_line = combined_output.strip().splitlines()[0]
+        match = re.search(r'version ([^\s]+)', first_line)
+        if match:
+            result['version'] = match.group(1)
+        else:
+            result['version'] = 'unknown (parsing failed)'
     else:
-        result['version'] = 'unknown'
+        result['version'] = 'unknown (no output from command)'
+
 
     module.exit_json(**result)
 
